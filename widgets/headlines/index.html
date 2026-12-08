@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; gap: 8px; padding: 0 6px 6px; box-sizing: border-box; }
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  select, button { font: inherit; color: var(--text); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  select option { color: #111; }
+  button:hover, select:hover { background: var(--glass-hi); }
+  label { font-size: 12px; color: var(--muted); display: flex; gap: 5px; align-items: center; margin-left: auto; cursor: pointer; }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 6px; align-content: start; flex: 1; }
+  li a { display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--radius); background: rgba(255,255,255,.1);
+         border: 1px solid rgba(255,255,255,.14); color: inherit; text-decoration: none; }
+  li a:hover, li a:focus-visible { background: rgba(255,255,255,.2); }
+  li img { width: 64px; height: 48px; object-fit: cover; border-radius: 10px; flex: none; }
+  .t { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .m { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .msg { color: var(--muted); text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <select id="src" aria-label="Fuente"></select>
+    <button id="reload" aria-label="Actualizar">↻</button>
+    <label><input type="checkbox" id="alert"> <span id="alertLbl"></span></label>
+  </div>
+  <ul id="list"><li class="msg" id="loading"></li></ul>
+<script>
+  // Widget de ejemplo para iGlassDash: muestra cómo usar panel.fetch, panel.storage, panel.notify y panel.open.
+  const L = {
+    loading: { es: 'Cargando…', en: 'Loading…' }, error: { es: 'No se pudo cargar: ', en: "Couldn't load: " },
+    alert: { es: 'Avisarme', en: 'Notify me' }, now: { es: 'ahora', en: 'now' }, fresh: { es: 'Nuevo titular', en: 'New headline' },
+  };
+  const SOURCES = [
+    { id: 'gnews-es', name: 'Google News (Español)', url: 'https://news.google.com/rss?hl=es-419&gl=MX&ceid=MX:es-419' },
+    { id: 'gnews-en', name: 'Google News (English)', url: 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en' },
+    { id: 'bbc-mundo', name: 'BBC Mundo', url: 'https://feeds.bbci.co.uk/mundo/rss.xml' },
+    { id: 'bbc-news', name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/rss.xml' },
+    { id: 'elpais', name: 'El País', url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada' },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const ago = (d) => {
+    const s = (Date.now() - d) / 1000;
+    if (!isFinite(s)) return '';
+    return s < 60 ? panel.t(L.now) : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : new Date(d).toLocaleDateString(panel.lang);
+  };
+  const thumb = (item) => item.getElementsByTagNameNS('*', 'thumbnail')[0]?.getAttribute('url')
+    || [...item.getElementsByTagNameNS('*', 'content')].find((c) => (c.getAttribute('medium') || c.getAttribute('type') || '').startsWith('image'))?.getAttribute('url')
+    || item.querySelector('enclosure[type^="image"]')?.getAttribute('url');
+
+  async function load() {
+    const src = SOURCES.find((s) => s.id === $('src').value) || SOURCES[0];
+    $('list').replaceChildren(el('li', { className: 'msg', textContent: panel.t(L.loading) }));
+    try {
+      const xml = new DOMParser().parseFromString(await (await panel.fetch(src.url)).text(), 'text/xml');
+      const items = [...xml.querySelectorAll('item')].slice(0, 30).map((it) => ({
+        title: it.querySelector('title')?.textContent?.trim() || '',
+        link: it.querySelector('link')?.textContent?.trim() || '',
+        date: Date.parse(it.querySelector('pubDate')?.textContent || ''),
+        source: it.querySelector('source')?.textContent || src.name,
+        img: thumb(it),
+      }));
+      $('list').replaceChildren(...items.map((n) => el('li', {}, el('a', {
+          href: n.link, onclick: (e) => { e.preventDefault(); panel.open(n.link); } },
+        n.img ? el('img', { src: n.img, alt: '', loading: 'lazy' }) : '',
+        el('div', {}, el('div', { className: 't', textContent: n.title }), el('div', { className: 'm', textContent: `${n.source} · ${ago(n.date)}` }))))));
+      // aviso si cambió el primer titular desde la última vez
+      const top = items[0]?.link;
+      if (top && $('alert').checked && (await panel.storage.get('lastTop')) && top !== (await panel.storage.get('lastTop'))) {
+        panel.notify(panel.t(L.fresh) + ' · ' + src.name, items[0].title);
+      }
+      if (top) panel.storage.set('lastTop', top);
+    } catch (e) {
+      $('list').replaceChildren(el('li', { className: 'msg', textContent: panel.t(L.error) + e.message }));
+    }
+  }
+
+  (async () => {
+    $('alertLbl').textContent = panel.t(L.alert);
+    $('src').append(...SOURCES.map((s) => el('option', { value: s.id, textContent: s.name })));
+    $('src').value = (await panel.storage.get('source')) || (panel.lang === 'es' ? 'gnews-es' : 'gnews-en');
+    $('alert').checked = !!(await panel.storage.get('alert'));
+    $('src').onchange = () => { panel.storage.set('source', $('src').value); panel.storage.set('lastTop', null); load(); };
+    $('alert').onchange = () => panel.storage.set('alert', $('alert').checked);
+    $('reload').onclick = load;
+    load();
+    setInterval(load, 10 * 60 * 1000);
+  })();
+</script>
+</body>
+</html>

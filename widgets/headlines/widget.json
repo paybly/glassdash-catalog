@@ -1,0 +1,13 @@
+{
+  "name": { "es": "Titulares", "en": "Headlines" },
+  "description": {
+    "es": "Las últimas noticias de Google News, BBC y El País. Lee sus listas públicas de titulares (RSS), así ningún sitio lo bloquea.",
+    "en": "Latest news from Google News, BBC and El País. Reads their public headline feeds (RSS), so no site can block it."
+  },
+  "version": "1.0.0",
+  "entry": "index.html",
+  "size": { "w": 4, "h": 7 },
+  "permissions": {
+    "fetch": ["news.google.com", "feeds.bbci.co.uk", "feeds.elpais.com"]
+  }
+}

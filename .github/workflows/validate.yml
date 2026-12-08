@@ -1,0 +1,16 @@
+name: Revisar catálogo
+on: [pull_request, push]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/validate.mjs
+      - name: Cada widget nuevo trae widget.json válido
+        run: |
+          for d in widgets/*/; do
+            node -e "const m=JSON.parse(require('fs').readFileSync('${d}widget.json'));if(!m.name)throw new Error('${d}: falta name');const f=(m.permissions&&m.permissions.fetch)||[];if(!Array.isArray(f)||!f.every(x=>/^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(x)))throw new Error('${d}: permissions.fetch inválido')" || exit 1
+            test -f "${d}$(node -p "JSON.parse(require('fs').readFileSync('${d}widget.json')).entry||'index.html'")" || { echo "${d}: falta el archivo principal"; exit 1; }
+          done
