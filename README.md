@@ -1,6 +1,6 @@
-# Catálogo de widgets de iGlassDash
+# Catálogo de widgets de GlassDash
 
-Este repositorio decide qué widgets aparecen en **＋ Agregar widget › Explorar widgets** de iGlassDash, sin publicar una versión nueva de la extensión.
+Este repositorio decide qué widgets aparecen en **＋ Agregar widget › Explorar widgets** de GlassDash, sin publicar una versión nueva de la extensión.
 
 - `catalog.json`: lo que editas.
 - `catalog.signed.json`: lo que lee la extensión. Solo se genera con la llave privada del dueño; si alguien lo altera, la extensión lo rechaza y sigue usando el último bueno.
