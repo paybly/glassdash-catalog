@@ -8,7 +8,9 @@
   select, button { font: inherit; color: var(--text); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
   select option { color: #111; }
   button:hover, select:hover { background: var(--glass-hi); }
-  label { font-size: 12px; color: var(--muted); display: flex; gap: 5px; align-items: center; margin-left: auto; cursor: pointer; }
+  #alert { margin-left: auto; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+  #alert svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  #alert[aria-pressed="true"] .fillable { fill: currentColor; }
   ul { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 6px; align-content: start; flex: 1; }
   li a { display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--radius); background: rgba(255,255,255,.1);
          border: 1px solid rgba(255,255,255,.14); color: inherit; text-decoration: none; }
@@ -23,7 +25,7 @@
   <div class="bar">
     <select id="src" aria-label="Fuente"></select>
     <button id="reload" aria-label="Actualizar">↻</button>
-    <label><input type="checkbox" id="alert"> <span id="alertLbl"></span></label>
+    <button id="alert" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fillable" d="M18 16.5V11a6 6 0 0 0-12 0v5.5L4.5 18.5h15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>
   </div>
   <ul id="list"><li class="msg" id="loading"></li></ul>
 <script>
@@ -68,7 +70,7 @@
         el('div', {}, el('div', { className: 't', textContent: n.title }), el('div', { className: 'm', textContent: `${n.source} · ${ago(n.date)}` }))))));
       // aviso si cambió el primer titular desde la última vez
       const top = items[0]?.link;
-      if (top && $('alert').checked && (await panel.storage.get('lastTop')) && top !== (await panel.storage.get('lastTop'))) {
+      if (top && $('alert').ariaPressed === 'true' && (await panel.storage.get('lastTop')) && top !== (await panel.storage.get('lastTop'))) {
         panel.notify(panel.t(L.fresh) + ' · ' + src.name, items[0].title);
       }
       if (top) panel.storage.set('lastTop', top);
@@ -78,12 +80,12 @@
   }
 
   (async () => {
-    $('alertLbl').textContent = panel.t(L.alert);
+    $('alert').title = $('alert').ariaLabel = panel.t(L.alert);
     $('src').append(...SOURCES.map((s) => el('option', { value: s.id, textContent: s.name })));
     $('src').value = (await panel.storage.get('source')) || (panel.lang === 'es' ? 'gnews-es' : 'gnews-en');
-    $('alert').checked = !!(await panel.storage.get('alert'));
+    $('alert').ariaPressed = String(!!(await panel.storage.get('alert')));
     $('src').onchange = () => { panel.storage.set('source', $('src').value); panel.storage.set('lastTop', null); load(); };
-    $('alert').onchange = () => panel.storage.set('alert', $('alert').checked);
+    $('alert').onclick = () => { const on = $('alert').ariaPressed !== 'true'; $('alert').ariaPressed = String(on); panel.storage.set('alert', on); };
     $('reload').onclick = load;
     load();
     setInterval(load, 10 * 60 * 1000);
