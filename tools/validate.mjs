@@ -7,7 +7,20 @@ export function validate(c) {
   const isBase = (u) => typeof u === 'string' && /^https:\/\/[^\s]+\/$/.test(u);
   if (c.version !== 1) errors.push('version debe ser 1');
   if (typeof c.config !== 'object') errors.push('falta config');
-  if (c.config?.sites && Object.values(c.config.sites).some((u) => !/^https:\/\//.test(u))) errors.push('config.sites: todas las direcciones deben ser https');
+  const https = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+  if (c.config?.sites && Object.values(c.config.sites).some((u) => u !== null && !https(u))) errors.push('config.sites: cada sitio es una dirección https, o null para quitarlo');
+  for (const [k, e] of Object.entries(c.config?.engines || {})) {
+    if (e === null) { if (k === 'Google') errors.push('config.engines: Google no se puede quitar (es el buscador de respaldo)'); continue; }
+    if (!https(e?.url)) errors.push(`config.engines.${k}: url https (la búsqueda va al final, ej. https://ejemplo.com/search?q=)`);
+    for (const f of ['home', 'icon']) if (e?.[f] !== undefined && !https(e[f])) errors.push(`config.engines.${k}.${f}: debe ser https`);
+  }
+  for (const [k, b] of Object.entries(c.config?.backgrounds || {})) {
+    if (b === null) continue;
+    if (!/^[a-z0-9-]+$/.test(k)) errors.push(`config.backgrounds.${k}: clave en minúsculas, números y guiones`);
+    if (!https(b?.url)) errors.push(`config.backgrounds.${k}: url https de la imagen`);
+    if (!isText(b?.name)) errors.push(`config.backgrounds.${k}: falta name`);
+    if (b?.color !== undefined && !/^#[0-9a-f]{3,8}$/i.test(b.color)) errors.push(`config.backgrounds.${k}.color: color hex, ej. #0b2a20`);
+  }
   const a = c.config?.announcement;
   if (a && (!a.id || !isText(a.text))) errors.push('config.announcement necesita id (cámbialo para volver a mostrarlo) y text');
   const cats = new Set((c.categories || []).map((x) => x.id));

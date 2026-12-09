@@ -3,7 +3,9 @@
   "config": {
     "allowInstallFromUrl": true,
     "announcement": null,
-    "sites": {}
+    "sites": {},
+    "engines": {},
+    "backgrounds": {}
   },
   "categories": [
     { "id": "news", "name": { "es": "Noticias", "en": "News" } },

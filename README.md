@@ -49,4 +49,8 @@ Agrega la `url` del widget a `blocklist` y firma. Desaparece del catálogo, no s
 |---|---|
 | `allowInstallFromUrl` | `false` = solo se instalan widgets del catálogo (los de `localhost` siguen funcionando para desarrollar). |
 | `announcement` | `{ "id": "2026-12-envio", "title": {…}, "text": {…} }` se muestra una vez a cada usuario. Cambia `id` para mostrar otro. `null` = nada. |
-| `sites` | Corrige o agrega direcciones de los sitios predefinidos, ej. `{ "Instagram": "https://www.instagram.com/" }`. |
+| `sites` | Corrige, agrega o quita (`null`) sitios de "Elige una página", ej. `{ "Instagram": "https://www.instagram.com/", "TikTok": null }`. |
+| `engines` | Agrega, corrige o quita (`null`) buscadores. `{ "Kagi": { "url": "https://kagi.com/search?q=", "home": "https://kagi.com", "icon": "https://…/kagi.png" } }`. `home` e `icon` son opcionales (sin `icon` usa el favicon). Google no se puede quitar. |
+| `backgrounds` | Agrega o quita (`null`) fondos. `{ "nieve": { "name": { "es": "Nieve", "en": "Snow" }, "url": "https://raw.githubusercontent.com/paybly/glassdash-catalog/main/bgs/nieve.jpg", "color": "#1b2a3a" } }`. Conviene subir la imagen a este repo (sirve con CORS y el vidrio queda bien). |
+
+Todo esto son **datos**: cambian sin actualizar la extensión. El comportamiento (código) sí requiere publicar una versión nueva.
