@@ -5,9 +5,13 @@
 <style>
   body { display: flex; flex-direction: column; height: 100vh; gap: 8px; padding: 0 6px 6px; box-sizing: border-box; }
   .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  select, button { font: inherit; color: var(--text); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  select, button { font: inherit; color: var(--text); background-color: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  /* flecha propia con margen: la nativa queda pegada al borde de la pastilla */
+  select { appearance: none; -webkit-appearance: none; padding-right: 40px; max-width: 60%; text-overflow: ellipsis;
+           background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+           background-repeat: no-repeat; background-position: right 16px center; background-size: 14px; }
   select option { color: #111; }
-  button:hover, select:hover { background: var(--glass-hi); }
+  button:hover, select:hover { background-color: var(--glass-hi); }
   #alert { margin-left: auto; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
   #alert svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
   #alert[aria-pressed="true"] .fillable { fill: currentColor; }
